@@ -27,11 +27,11 @@ if ($_POST['time'] == -1) {
 	if ($start != $end) $event_times = "$start - $end";
 }
 
-$event['event_text']  = sanitizeForWeb(urldecode($event['event_text']));
-$event['description'] = sanitizeForWeb(urldecode($event['description']));
-$event['location']    = sanitizeForWeb(urldecode($event['location']));
+$event['event_text_raw'] = sanitizeForWeb(urldecode($event['event_text']));
+$event['event_text']      = linkify_urls($event['event_text_raw']);
+$event['description'] = linkify_urls(sanitizeForWeb(urldecode($event['description'])));
+$event['location']    = linkify_urls(sanitizeForWeb(urldecode($event['location'])));
 if (isset($event['description'])) {
-	$event['description'] = linkify_urls($event['description']);
 	$event['description'] = preg_replace("/(blocked)?(mailto:)?([a-zA-Z0-9_.%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4})/", '<a href="mailto:\3">\3</a>', $event['description']);
 }
 
@@ -40,9 +40,9 @@ if (isset($organizer) && is_array($organizer)) {
 	$organizers = array();
 	foreach ($organizer as $val) {
 		if (!empty($organizer[$i]["email"])) {
-			$organizers[] .= "<a href=\"mailto:{$organizer[$i]["email"]}\">{$organizer[$i]["name"]}</a>";
+			$organizers[] .= "<a href=\"mailto:{$organizer[$i]["email"]}\">" . linkify_urls($organizer[$i]["name"]) . "</a>";
 		} else {
-			$organizers[] .= $organizer[$i]["name"];
+			$organizers[] .= linkify_urls($organizer[$i]["name"]);
 		}
 		$i++;
 	}
@@ -53,9 +53,9 @@ if (isset($attendee) && is_array($attendee)) {
 	$attendees = array();
 	foreach ($attendee as $val) {
 		if (!empty($attendee[$i]["email"])) {
-			$attendees[] .= "<a href=\"mailto:{$attendee[$i]["email"]}\">{$attendee[$i]["name"]}</a>";
+			$attendees[] .= "<a href=\"mailto:{$attendee[$i]["email"]}\">" . linkify_urls($attendee[$i]["name"]) . "</a>";
 		} else {
-			$attendees[] .= $attendee[$i]["name"];
+			$attendees[] .= linkify_urls($attendee[$i]["name"]);
 		}
 		$i++;
 	}
@@ -97,7 +97,7 @@ VERSION:2.0
 X-WR-CALNAME:".$event['calname']."
 BEGIN:VEVENT
 UID:$uid
-SUMMARY:".$event['event_text']."
+SUMMARY:".$event['event_text_raw']."
 CATEGORIES:".$event['calname']."
 DTSTART;TZID=".$event['timezone'].":".date("Ymd\THis",$event['start_unixtime'])."
 DTEND;TZID=".$event['timezone'].":".date("Ymd\THis",$event['start_unixtime'])."
