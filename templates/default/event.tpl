@@ -15,7 +15,9 @@
 		<tr>
 			<td align="left" class="V12">
 				<div style="margin-left: 10px; margin-right: 10px; margin-bottom: 10px;">
-					<p><b>{L_SUMMARY}</b>: {EVENT_TEXT} - <span class="V9">(<i>{EVENT_TIMES}</i>)</span></p>
+					<p><b>{L_DATE}</b>: {EVENT_DATE}</p>
+					<p><b>{L_TIME}</b>: {EVENT_TIME}</p>
+					<p><b>{L_SUMMARY}</b>: {EVENT_TEXT}</p>
 					<!-- switch description on -->
 					<p><b>{L_DESCRIPTION}</b>: {DESCRIPTION}</p>
 					<!-- switch description off -->

@@ -13,19 +13,35 @@ $organizer 		= unserialize($event['organizer']);
 $attendee 		= unserialize($event['attendee']);
 $uid    		= stripslashes($_POST['uid']);
 
-// Format event time
+// Format event date and time
+$start_date = localizeDate('%A', $event['start_unixtime']) . ', ' . date('d.m.y', $event['start_unixtime']);
+$end_date   = localizeDate('%A', ($event['end_unixtime'] - 60)) . ', ' . date('d.m.y', ($event['end_unixtime'] - 60));
+
+$event_date = $start_date;
+if ($start_date != $end_date) $event_date = "$start_date - $end_date";
+
 // All day
 if ($_POST['time'] == -1) {
-	$start = localizeDate($dateFormat_week, $event['start_unixtime']);
-	$end   = localizeDate($dateFormat_week, ($event['end_unixtime'] - 60));
-	$event_times = $lang['l_all_day']." $start";
-	if ($start != $end) $event_times = "$start - $end";
+	$event_time = $lang['l_all_day'];
 } else {
-	$start = date($timeFormat, $event['start_unixtime']);
-	$end   = date($timeFormat, $event['end_unixtime']);
-	$event_times = "$start";
-	if ($start != $end) $event_times = "$start - $end";
+	$start_time = date($timeFormat, $event['start_unixtime']);
+	$end_time   = date($timeFormat, $event['end_unixtime']);
+	$event_time = $start_time;
+	if ($start_time != $end_time) $event_time = "$start_time - $end_time";
 }
+
+// Duration
+if ($_POST['time'] == -1) {
+	$days = (int)floor((($event['end_unixtime'] - 60) - $event['start_unixtime']) / 86400) + 1;
+	$days_label = ($days == 1) ? $lang['l_day'] : (isset($lang['l_days']) ? $lang['l_days'] : $lang['l_day'].'s');
+	$event_duration = "$days $days_label";
+} else {
+	$diff = $event['end_unixtime'] - $event['start_unixtime'];
+	$hours = floor($diff / 3600);
+	$mins = floor(($diff % 3600) / 60);
+	$event_duration = sprintf('%02d:%02d', $hours, $mins);
+}
+$event_time .= " ($event_duration)";
 
 $event['event_text_raw'] = sanitizeForWeb(urldecode($event['event_text']));
 $event['event_text']      = linkify_urls($event['event_text_raw']);
@@ -115,7 +131,8 @@ $page->replace_tags(array(
 	'charset'			=> $phpiCal_config->charset,
 	'cal' 				=> $event['calname'],
 	'event_text' 		=> $event['event_text'],
-	'event_times' 		=> $event_times,
+	'event_date' 		=> $event_date,
+	'event_time' 		=> $event_time,
 	'description' 		=> $event['description'],
 	'organizer' 		=> $organizer,
 	'attendee'	 		=> $attendee,
@@ -125,6 +142,8 @@ $page->replace_tags(array(
 	'url'      			=> $event['url'],
 	'cal_title_full'	=> $event['calname'],
 	'template'			=> $phpiCal_config->template,
+	'l_date' 			=> $lang['l_date'],
+	'l_time' 			=> $lang['l_time'],
 	'l_summary' 		=> $lang['l_summary'],
 	'l_description'		=> $lang['l_description'],
 	'l_organizer'		=> $lang['l_organizer'],
